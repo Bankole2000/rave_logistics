@@ -59,7 +59,12 @@ Documents drafted or changed by an agent are reviewed by a human with `tools/doc
 6. Repeat until the verdict is Approved. A verdict of Approved with changes counts as approval once the agent has applied every requested change as written; the agent then sets Status to Approved.
 
 ## Local development
-- Prerequisites: {{runtimes and versions, package manager(s), database, mobile and desktop SDKs/simulators, infrastructure CLI if any}}
+- Prerequisites:
+  - Rust: the toolchain in `rust-toolchain.toml` (rustup installs it on first use).
+  - Node: the version in `.nvmrc`, and pnpm at the version in the root `package.json` (`packageManager`; `corepack enable` provides it).
+  - just 1.31 or later (modules), the task runner for every app (ADR-001).
+  - Docker, for the local database (`docker-compose.yml`).
+  - Installed apps also need the Tauri prerequisites: the Android SDK and NDK for Android, and Xcode on macOS for iOS. Each app's Commands block lists what it needs.
 - Configure: for each app, copy `apps/<app>/.env.example` to `apps/<app>/.env` and supply local values. The root `.env.example` covers repository-wide tooling only.
 - Local services: `docker compose up -d` starts the databases and services in `docker-compose.yml`. Put your own extra services in `docker-compose.override.yml` (gitignored; Compose loads it automatically). Defaults for ports, hosts and CORS are in `docs/TECHNICAL.md`, Local development.
 
@@ -75,12 +80,13 @@ This section is the single source of truth for project commands. Other documents
 - GitHub setup: `bash scripts/setup-github.sh --all --project 6 --dry-run` (without `--dry-run` it changes GitHub: owner only)
 
 ### All apps (repo root)
-- Install: {{command}}
-- Test: {{command}}
-- E2E: {{command or N/A}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+Every app has the same recipes, so `just <app> <recipe>` works for each (e.g. `just api test`), and the commands below run the recipe in every app. `just` alone lists the recipes.
+- Install: `just install`
+- Test: `just test` (api's tests need `docker compose up -d`)
+- E2E: N/A
+- Lint: `just lint`
+- Typecheck: `just typecheck`
+- Build: `just build`
 
 ### customer-web
 - Run locally: {{command}}
@@ -132,13 +138,13 @@ This section is the single source of truth for project commands. Other documents
 
 ### api
 Run from the repo root. First time: `docker compose up -d` (local PostgreSQL with PostGIS on 127.0.0.1:15482) and `cp apps/api/.env.example apps/api/.env`.
-- Run locally: `cargo run -p api` (listens on http://127.0.0.1:18082; try `GET /health`)
-- Test: `cargo test -p api` (needs the local database)
-- Lint: `cargo fmt --all -- --check` and `cargo clippy -p api --all-targets -- -D warnings`
+- Run locally: `just api dev`, or `cargo run -p api` (listens on http://127.0.0.1:18082; try `GET /health`)
+- Test: `just api test`, or `cargo test -p api` (needs the local database)
+- Lint: `just api lint`, or `cargo fmt --all -- --check` and `cargo clippy -p api --all-targets -- -D warnings`
 - Typecheck: N/A (covered by the build)
-- Build: `cargo build -p api --release`
+- Build: `just api build`, or `cargo build -p api --release`
 - Migrations: run when api starts; manually `sqlx migrate run --source apps/api/migrations` (needs DATABASE_URL)
-- Contract: `cargo run -p api --bin openapi -- --out packages/api-contract/openapi.json` (add `--check` to verify it is up to date)
+- Contract: `just api contract` (`just api contract-check` verifies it is up to date), or `cargo run -p api --bin openapi -- --out packages/api-contract/openapi.json` (add `--check`)
 - First admin: `cargo run -p api --bin invite-admin -- --phone <number>` (or `--email <address>`), then sign in with that number or address
 
 ### worker
