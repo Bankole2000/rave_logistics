@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["apps/api", "apps/mcp-server"]
+members = ["apps/api", "apps/worker", "apps/mcp-server"]
 
 [workspace.package]
 edition = "2024"

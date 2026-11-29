@@ -4,6 +4,7 @@ All notable changes to this app are recorded here. Format based on [Keep a Chang
 
 ## [Unreleased]
 ### Added
+- `outbox` table (migration `20261129000000_outbox`): api writes a job there in the same transaction as the change that needs it, and worker relays it to Redis (ADR-007).
 - `GET /health`, reporting api and database status (200 when healthy, 503 when the database can't be reached).
 - Standard error body (`{"error": {"code", "message"}}`) for every error, including unknown routes.
 - `x-request-id` on every response; a request ID sent by the client is kept.

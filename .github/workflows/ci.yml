@@ -32,6 +32,7 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       api-contract: ${{ steps.filter.outputs.api-contract }}
       ui: ${{ steps.filter.outputs.ui }}
+      worker: ${{ steps.filter.outputs.worker }}
       mcp-server: ${{ steps.filter.outputs.mcp-server }}
     steps:
       - uses: actions/checkout@v7
@@ -49,9 +50,6 @@ jobs:
             api:
               - *shared
               - 'apps/api/**'
-            mcp-server:
-              - *shared
-              - 'apps/mcp-server/**'
             api-contract:
               - *shared
               - 'package.json'
@@ -66,6 +64,15 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - '.nvmrc'
+            # worker's tests apply api's migrations, so api changes run worker too.
+            worker:
+              - *shared
+              - 'apps/api/**'
+              - 'apps/worker/**'
+              - 'docker-compose.yml'
+            mcp-server:
+              - *shared
+              - 'apps/mcp-server/**'
 
   repo:
     runs-on: ubuntu-latest
@@ -85,6 +92,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: justfile parses (root and every app module)
         run: just --list --list-submodules
+      - name: Bruno collection matches the api contract
+        run: just bruno-check
       - name: Agent workflow scripts
         run: node --test scripts/test/*.test.mjs
       - name: Check features (FEATURES.md references, PRD links, generated parts)
@@ -181,6 +190,43 @@ jobs:
       - name: Build (and check the built types as a client app imports them)
         run: just ui build
 
+  worker:
+    needs: changes
+    if: needs.changes.outputs.worker == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # PostgreSQL and Redis for the integration tests, with no passwords (they only listen inside
+    # the runner). Same images as docker-compose.yml.
+    services:
+      postgres:
+        image: postgis/postgis:18-3.6
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: rave
+        ports: ['127.0.0.1:15482:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ['127.0.0.1:16382:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres@127.0.0.1:15482/rave
+      REDIS_URL: redis://127.0.0.1:16382
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Lint
+        run: just worker lint
+      - name: Test
+        run: just worker test
+      - name: Build
+        run: just worker build
+
   mcp-server:
     needs: changes
     if: needs.changes.outputs.mcp-server == 'true' || github.event_name == 'workflow_dispatch'
@@ -207,7 +253,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract, ui, mcp-server]
+    needs: [changes, repo, api, api-contract, ui, worker, mcp-server]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
