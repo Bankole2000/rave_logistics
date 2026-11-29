@@ -1,0 +1,32 @@
+# api-contract recipes (README, Commands, "api-contract"). From the repo root: `just api-contract <recipe>`.
+# Recipes run in packages/api-contract. openapi.json itself comes from apps/api: `just api contract`.
+
+set windows-shell := ["cmd.exe", "/c"]
+
+# N/A: a package has no server; `just api dev` runs the api this client calls
+dev:
+    @echo "api-contract has no dev server; run apps (e.g. just api dev) instead"
+
+# Regenerate src/schema.ts from openapi.json (after every api contract change)
+generate:
+    pnpm run generate
+
+# Fail if src/schema.ts is out of date with openapi.json
+check:
+    pnpm run check
+
+# Vitest: the client against a mocked fetch, and the out-of-date check
+test:
+    pnpm run test
+
+# ESLint and Prettier
+lint:
+    pnpm run lint
+
+# tsc, including the type assertions in test/
+typecheck:
+    pnpm run typecheck
+
+# Compile to dist/ (consumers import the TypeScript source; this checks it emits)
+build:
+    pnpm run build

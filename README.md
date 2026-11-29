@@ -147,6 +147,15 @@ Run from the repo root. First time: `docker compose up -d` (local PostgreSQL wit
 - Contract: `just api contract` (`just api contract-check` verifies it is up to date), or `cargo run -p api --bin openapi -- --out packages/api-contract/openapi.json` (add `--check`)
 - First admin: `cargo run -p api --bin invite-admin -- --phone <number>` (or `--email <address>`), then sign in with that number or address
 
+### api-contract
+The api contract package `@rave/api-contract` (packages/api-contract): `openapi.json` from api and the typed TypeScript client generated from it. Run from the repo root after `just install`.
+- Run locally: N/A (a package; `just api dev` runs the api it calls)
+- Test: `just api-contract test`, or `pnpm --filter @rave/api-contract test`
+- Lint: `just api-contract lint`, or `pnpm --filter @rave/api-contract lint` (ESLint and Prettier)
+- Typecheck: `just api-contract typecheck`, or `pnpm --filter @rave/api-contract typecheck`
+- Build: `just api-contract build`, or `pnpm --filter @rave/api-contract build`
+- Client types: `just api-contract generate` after every api contract change (openapi-typescript writes `src/schema.ts` with `-o`); `just api-contract check` fails when they are out of date
+
 ### ui
 Shared Vue components and design tokens, `@rave/ui` in `packages/ui` (see its AGENTS.md). Run from the repo root after `pnpm install`. A change here also needs the checks of every client app that uses it.
 - Run locally: `just ui dev` (rebuilds `dist/` on every change)
