@@ -12,6 +12,7 @@ set windows-shell := ["cmd.exe", "/c"]
 mod api 'apps/api/justfile'
 mod api-contract 'packages/api-contract/justfile'
 mod ui 'packages/ui/justfile'
+mod worker 'apps/worker/justfile'
 mod partners-api 'apps/partners-api/justfile'
 
 each := 'node scripts/each-app.mjs --just "' + just_executable() + '" --justfile "' + justfile() + '"'
@@ -41,3 +42,7 @@ typecheck:
 # Build every app
 build:
     {{each}} build
+
+# Check the Bruno collection (tools/bruno/api) against the api contract
+bruno-check:
+    node scripts/bruno-check.mjs --spec packages/api-contract/openapi.json --collection tools/bruno/api
