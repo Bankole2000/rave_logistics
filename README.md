@@ -156,6 +156,15 @@ The api contract package `@rave/api-contract` (packages/api-contract): `openapi.
 - Build: `just api-contract build`, or `pnpm --filter @rave/api-contract build`
 - Client types: `just api-contract generate` after every api contract change (openapi-typescript writes `src/schema.ts` with `-o`); `just api-contract check` fails when they are out of date
 
+### ui
+Shared Vue components and design tokens, `@rave/ui` in `packages/ui` (see its AGENTS.md). Run from the repo root after `pnpm install`. A change here also needs the checks of every client app that uses it.
+- Run locally: `just ui dev` (rebuilds `dist/` on every change)
+- Test: `just ui test` (Vitest with @vue/test-utils)
+- E2E: N/A
+- Lint: `just ui lint`
+- Typecheck: `just ui typecheck`
+- Build: `just ui build` (also compiles `consumer-check/` against the built types)
+
 ### worker
 Run from the repo root. First time: `docker compose up -d` (PostgreSQL on 127.0.0.1:15482 and Redis on 127.0.0.1:16382) and copy `apps/worker/.env.example` to `apps/worker/.env`. api must have run its migrations once (`just api dev`), since the outbox table is api's.
 - Run locally: `just worker dev` (listens on http://127.0.0.1:18083: `GET /health`, and the jobs dashboard at `/`)
