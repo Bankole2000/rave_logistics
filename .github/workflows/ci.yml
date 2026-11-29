@@ -31,6 +31,7 @@ jobs:
     outputs:
       api: ${{ steps.filter.outputs.api }}
       api-contract: ${{ steps.filter.outputs.api-contract }}
+      partners-api: ${{ steps.filter.outputs.partners-api }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -47,6 +48,9 @@ jobs:
             api:
               - *shared
               - 'apps/api/**'
+            partners-api:
+              - *shared
+              - 'apps/partners-api/**'
             api-contract:
               - *shared
               - 'package.json'
@@ -142,9 +146,33 @@ jobs:
       - name: Build
         run: just api-contract build
 
+  partners-api:
+    needs: changes
+    if: needs.changes.outputs.partners-api == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Lint
+        run: just partners-api lint
+      - name: Test
+        run: just partners-api test
+      # Fails when packages/partners-api-contract/openapi.json wasn't regenerated (ADR-006).
+      - name: Contract is up to date
+        run: just partners-api contract-check
+      - name: Build
+        run: just partners-api build
+
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract]
+    needs: [changes, repo, api, api-contract, partners-api]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

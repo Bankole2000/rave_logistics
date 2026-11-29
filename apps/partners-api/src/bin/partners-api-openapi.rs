@@ -1,5 +1,5 @@
 //! Writes the partners-api OpenAPI document:
-//! `cargo run -p partners-api --bin openapi -- --out <file>`.
+//! `cargo run -p partners-api --bin partners-api-openapi -- --out <file>`.
 //! With `--check`, fails instead when the file differs (used in CI).
 
 use std::{fs, path::PathBuf, process::ExitCode};
@@ -36,7 +36,7 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         eprintln!(
-            "{} is out of date. Run: cargo run -p partners-api --bin openapi -- --out {}",
+            "{} is out of date. Run: cargo run -p partners-api --bin partners-api-openapi -- --out {}",
             out.display(),
             out.display()
         );

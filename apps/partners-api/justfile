@@ -27,8 +27,8 @@ build:
 
 # Regenerate packages/partners-api-contract/openapi.json from the code
 contract:
-    cargo run -p partners-api --bin openapi -- --out "{{contract_file}}"
+    cargo run -p partners-api --bin partners-api-openapi -- --out "{{contract_file}}"
 
 # Fail if packages/partners-api-contract/openapi.json is out of date
 contract-check:
-    cargo run -p partners-api --bin openapi -- --out "{{contract_file}}" --check
+    cargo run -p partners-api --bin partners-api-openapi -- --out "{{contract_file}}" --check
