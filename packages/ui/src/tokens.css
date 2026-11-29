@@ -1,0 +1,65 @@
+/*
+ * Design tokens for every client app (docs/DESIGN.md, Visual design; TECHNICAL.md, Components).
+ *
+ * docs/DESIGN.md does not define tokens yet, so every value below is a NEUTRAL DEFAULT: a
+ * placeholder chosen to be readable and accessible, not a design decision. The brand colours
+ * (--rave-color-brand-*) are deliberately grey until the design work sets them. Replace values
+ * here, never in an app, so all eight clients stay the same.
+ *
+ * Use the tokens through var(), e.g. `color: var(--rave-color-text)`. Component styles in this
+ * package use only these tokens.
+ */
+:root {
+  /* Colours: brand (NEUTRAL DEFAULT, left for the design work) */
+  --rave-color-brand: #374151;
+  --rave-color-brand-hover: #1f2937;
+  --rave-color-brand-contrast: #ffffff;
+
+  /* Colours: surfaces and text (NEUTRAL DEFAULT) */
+  --rave-color-background: #f9fafb;
+  --rave-color-surface: #ffffff;
+  --rave-color-border: #d1d5db;
+  --rave-color-text: #111827;
+  --rave-color-text-muted: #4b5563;
+  --rave-color-focus: #2563eb;
+
+  /* Colours: status (NEUTRAL DEFAULT; text on its background meets WCAG AA 4.5:1) */
+  --rave-color-ok: #166534;
+  --rave-color-ok-background: #dcfce7;
+  --rave-color-unavailable: #991b1b;
+  --rave-color-unavailable-background: #fee2e2;
+  --rave-color-unknown: #374151;
+  --rave-color-unknown-background: #e5e7eb;
+
+  /* Type scale (NEUTRAL DEFAULT: system font stack, 1.25 ratio from 1rem) */
+  --rave-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --rave-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --rave-font-size-xs: 0.75rem;
+  --rave-font-size-sm: 0.875rem;
+  --rave-font-size-md: 1rem;
+  --rave-font-size-lg: 1.25rem;
+  --rave-font-size-xl: 1.5625rem;
+  --rave-font-size-2xl: 1.953rem;
+  --rave-font-weight-regular: 400;
+  --rave-font-weight-medium: 500;
+  --rave-font-weight-bold: 700;
+  --rave-line-height: 1.5;
+  --rave-line-height-tight: 1.25;
+
+  /* Spacing (NEUTRAL DEFAULT: 4px base) */
+  --rave-space-1: 0.25rem;
+  --rave-space-2: 0.5rem;
+  --rave-space-3: 0.75rem;
+  --rave-space-4: 1rem;
+  --rave-space-6: 1.5rem;
+  --rave-space-8: 2rem;
+
+  /* Radius (NEUTRAL DEFAULT) */
+  --rave-radius-sm: 0.25rem;
+  --rave-radius-md: 0.5rem;
+  --rave-radius-lg: 0.75rem;
+  --rave-radius-full: 9999px;
+
+  /* Minimum touch target (NEUTRAL DEFAULT: 44px, WCAG 2.5.5 / platform guidance) */
+  --rave-target-size: 2.75rem;
+}

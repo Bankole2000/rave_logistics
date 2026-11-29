@@ -30,6 +30,7 @@ jobs:
       pull-requests: read
     outputs:
       api: ${{ steps.filter.outputs.api }}
+      ui: ${{ steps.filter.outputs.ui }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -46,6 +47,14 @@ jobs:
             api:
               - *shared
               - 'apps/api/**'
+            # packages/ui is in *shared, so its consumers' jobs (the client apps, copied from
+            # ci.yml.example) run whenever it changes.
+            ui:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
 
   repo:
     runs-on: ubuntu-latest
@@ -107,9 +116,35 @@ jobs:
       - name: Build
         run: just api build
 
+  ui:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Vue components and design tokens (README Commands, "ui").
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just ui lint
+      - name: Typecheck
+        run: just ui typecheck
+      - name: Test
+        run: just ui test
+      - name: Build (and check the built types as a client app imports them)
+        run: just ui build
+
   ci-ok:
     if: always()
-    needs: [changes, repo, api]
+    needs: [changes, repo, api, ui]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
