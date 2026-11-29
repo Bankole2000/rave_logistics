@@ -11,6 +11,7 @@ set windows-shell := ["cmd.exe", "/c"]
 
 mod api 'apps/api/justfile'
 mod api-contract 'packages/api-contract/justfile'
+mod ui 'packages/ui/justfile'
 mod partners-api 'apps/partners-api/justfile'
 
 each := 'node scripts/each-app.mjs --just "' + just_executable() + '" --justfile "' + justfile() + '"'

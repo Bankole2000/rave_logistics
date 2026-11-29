@@ -31,6 +31,7 @@ jobs:
     outputs:
       api: ${{ steps.filter.outputs.api }}
       api-contract: ${{ steps.filter.outputs.api-contract }}
+      ui: ${{ steps.filter.outputs.ui }}
       partners-api: ${{ steps.filter.outputs.partners-api }}
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +53,14 @@ jobs:
               - *shared
               - 'apps/partners-api/**'
             api-contract:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+            # packages/ui is in *shared, so its consumers' jobs (the client apps, copied from
+            # ci.yml.example) run whenever it changes.
+            ui:
               - *shared
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -146,6 +155,32 @@ jobs:
       - name: Build
         run: just api-contract build
 
+  ui:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Vue components and design tokens (README Commands, "ui").
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just ui lint
+      - name: Typecheck
+        run: just ui typecheck
+      - name: Test
+        run: just ui test
+      - name: Build (and check the built types as a client app imports them)
+        run: just ui build
+
   partners-api:
     needs: changes
     if: needs.changes.outputs.partners-api == 'true' || github.event_name == 'workflow_dispatch'
@@ -172,7 +207,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract, partners-api]
+    needs: [changes, repo, api, api-contract, ui, partners-api]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
