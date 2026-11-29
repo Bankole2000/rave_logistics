@@ -68,6 +68,15 @@ Documents drafted or changed by an agent are reviewed by a human with `tools/doc
 - Configure: for each app, copy `apps/<app>/.env.example` to `apps/<app>/.env` and supply local values. The root `.env.example` covers repository-wide tooling only.
 - Local services: `docker compose up -d` starts the databases and services in `docker-compose.yml`. Put your own extra services in `docker-compose.override.yml` (gitignored; Compose loads it automatically). Defaults for ports, hosts and CORS are in `docs/TECHNICAL.md`, Local development.
 
+### Trying the api by hand (Bruno)
+`tools/bruno/api` is a [Bruno](https://www.usebruno.com/) collection with a request for every api operation.
+1. Start api (`just api dev`), open Bruno, choose **Open Collection** and select `tools/bruno/api`, then pick the **local** environment.
+2. Run **auth / Request code**. api's console sender prints the code in the terminal running api (`[dev message sender] sms to … Your RaveConnect sign-in code is …`).
+3. Put that code in the environment's `code` variable and run **auth / Sign in**. It saves the session token, which every other request uses.
+4. Staff requests need a staff account: invite the first admin with `cargo run -p api --bin invite-admin -- --phone <number>` and sign in with that number.
+
+When an api operation is added or removed, add or remove its request in the same PR; `just bruno-check` fails in CI otherwise.
+
 ## Commands
 This section is the single source of truth for project commands. Other documents and agents refer here. Use "All apps" to check everything before a PR; use an app's block when working inside that app. There is one block per app, package with its own checks, and `infra`; add or delete blocks to match. Write N/A where a command doesn't apply. Keep the blocks separate (blank lines between them), so changes to different apps don't conflict.
 
@@ -77,6 +86,7 @@ This section is the single source of truth for project commands. Other documents
 - What needs you: `scripts/agent digest`
 - Test the scripts: `node --test scripts/test/`
 - Features check: `node scripts/check-features.mjs`
+- Bruno collection check: `just bruno-check` (every api operation has a request in `tools/bruno/api`, and every request matches an operation)
 - GitHub setup: `bash scripts/setup-github.sh --all --project 6 --dry-run` (without `--dry-run` it changes GitHub: owner only)
 
 ### All apps (repo root)

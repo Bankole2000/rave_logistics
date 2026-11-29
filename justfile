@@ -39,3 +39,7 @@ typecheck:
 # Build every app
 build:
     {{each}} build
+
+# Check the Bruno collection (tools/bruno/api) against the api contract
+bruno-check:
+    node scripts/bruno-check.mjs --spec packages/api-contract/openapi.json --collection tools/bruno/api

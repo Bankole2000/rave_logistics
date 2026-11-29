@@ -72,6 +72,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: justfile parses (root and every app module)
         run: just --list --list-submodules
+      - name: Bruno collection matches the api contract
+        run: just bruno-check
       - name: Agent workflow scripts
         run: node --test scripts/test/*.test.mjs
       - name: Check features (FEATURES.md references, PRD links, generated parts)
