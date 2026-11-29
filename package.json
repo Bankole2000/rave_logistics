@@ -1,0 +1,7 @@
+{
+  "name": "rave-logistics",
+  "private": true,
+  "description": "Root of the pnpm workspace (ADR-001). Commands are in the justfile and the README, Commands.",
+  "license": "MIT",
+  "packageManager": "pnpm@12.23.0"
+}

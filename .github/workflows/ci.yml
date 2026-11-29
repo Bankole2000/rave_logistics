@@ -41,6 +41,7 @@ jobs:
               - 'Cargo.toml'
               - 'Cargo.lock'
               - 'rust-toolchain.toml'
+              - 'justfile'
               - '.github/workflows/ci.yml'
             api:
               - *shared
@@ -52,6 +53,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # ubuntu-latest ships Node; these scripts have no dependencies.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: pnpm workspace installs from its lockfile
+        run: pnpm install --frozen-lockfile
+      - name: justfile parses (root and every app module)
+        run: just --list --list-submodules
       - name: Agent workflow scripts
         run: node --test scripts/test/*.test.mjs
       - name: Check features (FEATURES.md references, PRD links, generated parts)
@@ -82,16 +95,17 @@ jobs:
       # Installs the toolchain pinned in rust-toolchain.toml (README Commands, "api").
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
       - name: Lint
-        run: |
-          cargo fmt --all -- --check
-          cargo clippy -p api --all-targets -- -D warnings
+        run: just api lint
       - name: Test
-        run: cargo test -p api
+        run: just api test
       - name: Contract is up to date
-        run: cargo run -p api --bin openapi -- --out packages/api-contract/openapi.json --check
+        run: just api contract-check
       - name: Build
-        run: cargo build -p api --release
+        run: just api build
 
   ci-ok:
     if: always()

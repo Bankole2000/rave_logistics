@@ -4,8 +4,9 @@ use std::{net::SocketAddr, str::FromStr};
 
 use anyhow::{Context, bail};
 
-/// Default allowed client origins: the local web dev servers and the Tauri shells.
-pub const DEFAULT_CORS_ORIGINS: &str = "http://127.0.0.1:13001,http://127.0.0.1:13002,http://127.0.0.1:13003,http://127.0.0.1:13004,tauri://localhost,http://tauri.localhost,https://tauri.localhost";
+/// Default allowed client origins: the local web dev servers (13001-13004), the Tauri apps' UI
+/// dev servers (13011-13014) and the Tauri shells.
+pub const DEFAULT_CORS_ORIGINS: &str = "http://127.0.0.1:13001,http://127.0.0.1:13002,http://127.0.0.1:13003,http://127.0.0.1:13004,http://127.0.0.1:13011,http://127.0.0.1:13012,http://127.0.0.1:13013,http://127.0.0.1:13014,tauri://localhost,http://tauri.localhost,https://tauri.localhost";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LogFormat {
@@ -162,6 +163,27 @@ mod tests {
                 .cors_origins
                 .contains(&"tauri://localhost".to_owned())
         );
+    }
+
+    #[test]
+    fn default_cors_origins_cover_every_local_client() {
+        let config = Config::from_lookup(lookup(&[("DATABASE_URL", "postgres://x")])).unwrap();
+        // Web dev servers 13001-13004 and Tauri UI dev servers 13011-13014 (M0 wave contract, Ports).
+        for port in (13001..=13004).chain(13011..=13014) {
+            let origin = format!("http://127.0.0.1:{port}");
+            assert!(config.cors_origins.contains(&origin), "missing {origin}");
+        }
+        for origin in [
+            "tauri://localhost",
+            "http://tauri.localhost",
+            "https://tauri.localhost",
+        ] {
+            assert!(
+                config.cors_origins.iter().any(|o| o == origin),
+                "missing {origin}"
+            );
+        }
+        assert_eq!(config.cors_origins.len(), 11);
     }
 
     #[test]

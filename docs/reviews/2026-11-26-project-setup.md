@@ -116,7 +116,7 @@ Resolution: Applied. There is one job per app with environment `release-<app>`. 
 
 Keep only the ecosystems the listed apps use and point directories at their apps.
 
-Resolution: Not applied. The listed apps' ecosystems depend on the stack, which ADR-001 hasn't chosen yet. Apply this after ADR-001.
+Resolution: Applied after ADR-001 (TASK-004, #17). `.github/dependabot.yml` covers github-actions, cargo and npm (the pnpm workspace), each from the root lockfile; the pip, terraform, gradle and swift examples are removed. Gradle for the Tauri Android projects can be added once those projects exist.
 
 ### GitHub labels, milestones and ruleset (not a file)
 
