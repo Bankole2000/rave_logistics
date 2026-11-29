@@ -166,11 +166,12 @@ Shared Vue components and design tokens, `@rave/ui` in `packages/ui` (see its AG
 - Build: `just ui build` (also compiles `consumer-check/` against the built types)
 
 ### worker
-- Run locally: {{command}}
-- Test: {{command}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+Run from the repo root. First time: `docker compose up -d` (PostgreSQL on 127.0.0.1:15482 and Redis on 127.0.0.1:16382) and copy `apps/worker/.env.example` to `apps/worker/.env`. api must have run its migrations once (`just api dev`), since the outbox table is api's.
+- Run locally: `just worker dev` (listens on http://127.0.0.1:18083: `GET /health`, and the jobs dashboard at `/`)
+- Test: `just worker test` (needs PostgreSQL and Redis)
+- Lint: `just worker lint`
+- Typecheck: N/A (covered by the build)
+- Build: `just worker build`
 
 ### vendor-web
 - Run locally: {{command}}

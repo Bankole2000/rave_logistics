@@ -1,0 +1,24 @@
+# worker recipes (README, Commands, "worker"). From the repo root: `just worker <recipe>`.
+# Recipes run in apps/worker; cargo finds the workspace from there.
+
+set windows-shell := ["cmd.exe", "/c"]
+
+# Run worker on http://127.0.0.1:18083 (needs `docker compose up -d` and apps/worker/.env)
+dev:
+    cargo run -p worker
+
+# Unit and integration tests (need the local database and Redis)
+test:
+    cargo test -p worker
+
+# rustfmt and clippy, warnings as errors
+lint:
+    cargo fmt --all -- --check
+    cargo clippy -p worker --all-targets -- -D warnings
+
+# N/A: the Rust compiler typechecks in `build`
+typecheck:
+
+# Release build
+build:
+    cargo build -p worker --release
