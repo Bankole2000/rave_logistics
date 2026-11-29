@@ -147,6 +147,15 @@ Run from the repo root. First time: `docker compose up -d` (local PostgreSQL wit
 - Contract: `just api contract` (`just api contract-check` verifies it is up to date), or `cargo run -p api --bin openapi -- --out packages/api-contract/openapi.json` (add `--check`)
 - First admin: `cargo run -p api --bin invite-admin -- --phone <number>` (or `--email <address>`), then sign in with that number or address
 
+### api-contract
+The api contract package `@rave/api-contract` (packages/api-contract): `openapi.json` from api and the typed TypeScript client generated from it. Run from the repo root after `just install`.
+- Run locally: N/A (a package; `just api dev` runs the api it calls)
+- Test: `just api-contract test`, or `pnpm --filter @rave/api-contract test`
+- Lint: `just api-contract lint`, or `pnpm --filter @rave/api-contract lint` (ESLint and Prettier)
+- Typecheck: `just api-contract typecheck`, or `pnpm --filter @rave/api-contract typecheck`
+- Build: `just api-contract build`, or `pnpm --filter @rave/api-contract build`
+- Client types: `just api-contract generate` after every api contract change (openapi-typescript writes `src/schema.ts` with `-o`); `just api-contract check` fails when they are out of date
+
 ### worker
 Run from the repo root. First time: `docker compose up -d` (PostgreSQL on 127.0.0.1:15482 and Redis on 127.0.0.1:16382) and copy `apps/worker/.env.example` to `apps/worker/.env`. api must have run its migrations once (`just api dev`), since the outbox table is api's.
 - Run locally: `just worker dev` (listens on http://127.0.0.1:18083: `GET /health`, and the jobs dashboard at `/`)

@@ -30,6 +30,7 @@ jobs:
       pull-requests: read
     outputs:
       api: ${{ steps.filter.outputs.api }}
+      api-contract: ${{ steps.filter.outputs.api-contract }}
       worker: ${{ steps.filter.outputs.worker }}
     steps:
       - uses: actions/checkout@v7
@@ -47,6 +48,12 @@ jobs:
             api:
               - *shared
               - 'apps/api/**'
+            api-contract:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
             # worker's tests apply api's migrations, so api changes run worker too.
             worker:
               - *shared
@@ -64,7 +71,7 @@ jobs:
         with:
           tool: just
       - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -114,6 +121,34 @@ jobs:
       - name: Build
         run: just api build
 
+  api-contract:
+    needs: changes
+    if: needs.changes.outputs.api-contract == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Fails when src/schema.ts wasn't regenerated after openapi.json changed (ADR-006).
+      - name: Generated types are up to date
+        run: just api-contract check
+      - name: Lint
+        run: just api-contract lint
+      - name: Typecheck
+        run: just api-contract typecheck
+      - name: Test
+        run: just api-contract test
+      - name: Build
+        run: just api-contract build
+
   worker:
     needs: changes
     if: needs.changes.outputs.worker == 'true' || github.event_name == 'workflow_dispatch'
@@ -153,7 +188,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, repo, api, worker]
+    needs: [changes, repo, api, api-contract, worker]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
