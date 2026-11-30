@@ -1,0 +1,114 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rave Connect Logistics Partner API",
+    "description": "The public API for e-commerce partners. Errors use the ErrorBody schema; each response carries an `x-request-id` header, and a request ID you send is kept.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Reports whether partners-api and the api it relies on are working.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "partners-api and api are working",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "api can't be reached or reports itself unhealthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable, machine-readable error code, e.g. `not_found`.",
+            "example": "not_found"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation. Not stable; don't parse it."
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "api",
+          "version"
+        ],
+        "properties": {
+          "api": {
+            "$ref": "#/components/schemas/Status",
+            "description": "`ok` when api's own `GET /health` answers 200."
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status",
+            "description": "`ok` only when every dependency is `ok`."
+          },
+          "version": {
+            "type": "string",
+            "description": "The partners-api crate version.",
+            "example": "0.1.0"
+          }
+        }
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "health",
+      "description": "Service health"
+    }
+  ]
+}
