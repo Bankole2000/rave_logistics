@@ -209,11 +209,13 @@ Run from the repo root. Copy `apps/partners-api/.env.example` to `apps/partners-
 - Contract: `just partners-api contract` writes `packages/partners-api-contract/openapi.json`; `just partners-api contract-check` fails when it is out of date
 
 ### mcp-server
-- Run locally: {{command}}
-- Test: {{command}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+Run from the repo root. Copy `apps/mcp-server/.env.example` to `apps/mcp-server/.env` for local settings (the defaults work).
+- Run locally: `just mcp-server dev` (MCP over streamable HTTP at http://127.0.0.1:18085/mcp, and `GET /health`; start api with `just api dev` for a healthy status). Try it with MCP Inspector: `npx @modelcontextprotocol/inspector`, transport "Streamable HTTP", URL `http://127.0.0.1:18085/mcp`
+- Test: `just mcp-server test` (no database: a real MCP client against a stub api)
+- Lint: `just mcp-server lint`
+- Typecheck: N/A (covered by the build)
+- Build: `just mcp-server build`
+- Tool schemas: `just mcp-server tools` writes `packages/mcp-contract/tools.json`; `just mcp-server tools-check` fails when it is out of date
 
 Infrastructure (if `infra/` exists): plan {{command}} · validate/lint {{command}}. Applying is a release step; see `docs/DEPLOYMENT.md`.
 

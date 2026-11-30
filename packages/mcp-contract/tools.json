@@ -1,0 +1,52 @@
+[
+  {
+    "name": "platform_status",
+    "description": "Whether the Rave Connect Logistics platform is working: the core api's status, its database status and its version.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Status": {
+          "enum": [
+            "ok",
+            "unavailable"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "api": {
+          "$ref": "#/$defs/Status",
+          "description": "`ok` when api answers its health check with 200."
+        },
+        "api_version": {
+          "description": "api's version, when api answered.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "database": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Status"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "api's database status, when api answered."
+        }
+      },
+      "required": [
+        "api",
+        "database",
+        "api_version"
+      ],
+      "type": "object"
+    }
+  }
+]
