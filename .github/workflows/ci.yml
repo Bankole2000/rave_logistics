@@ -33,6 +33,7 @@ jobs:
       api-contract: ${{ steps.filter.outputs.api-contract }}
       ui: ${{ steps.filter.outputs.ui }}
       worker: ${{ steps.filter.outputs.worker }}
+      partners-api: ${{ steps.filter.outputs.partners-api }}
       mcp-server: ${{ steps.filter.outputs.mcp-server }}
     steps:
       - uses: actions/checkout@v7
@@ -70,6 +71,9 @@ jobs:
               - 'apps/api/**'
               - 'apps/worker/**'
               - 'docker-compose.yml'
+            partners-api:
+              - *shared
+              - 'apps/partners-api/**'
             mcp-server:
               - *shared
               - 'apps/mcp-server/**'
@@ -227,6 +231,30 @@ jobs:
       - name: Build
         run: just worker build
 
+  partners-api:
+    needs: changes
+    if: needs.changes.outputs.partners-api == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Lint
+        run: just partners-api lint
+      - name: Test
+        run: just partners-api test
+      # Fails when packages/partners-api-contract/openapi.json wasn't regenerated (ADR-006).
+      - name: Contract is up to date
+        run: just partners-api contract-check
+      - name: Build
+        run: just partners-api build
+
   mcp-server:
     needs: changes
     if: needs.changes.outputs.mcp-server == 'true' || github.event_name == 'workflow_dispatch'
@@ -253,7 +281,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract, ui, worker, mcp-server]
+    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

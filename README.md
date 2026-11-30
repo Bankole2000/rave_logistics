@@ -200,11 +200,13 @@ Run from the repo root. First time: `docker compose up -d` (PostgreSQL on 127.0.
 - Build: {{command}}
 
 ### partners-api
-- Run locally: {{command}}
-- Test: {{command}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+Run from the repo root. Copy `apps/partners-api/.env.example` to `apps/partners-api/.env` for local settings (the defaults work).
+- Run locally: `just partners-api dev` (listens on http://127.0.0.1:18084: `GET /health`, and the API reference at `/docs`; start api with `just api dev` for a healthy check)
+- Test: `just partners-api test` (no database: tests use a stub api)
+- Lint: `just partners-api lint`
+- Typecheck: N/A (covered by the build)
+- Build: `just partners-api build`
+- Contract: `just partners-api contract` writes `packages/partners-api-contract/openapi.json`; `just partners-api contract-check` fails when it is out of date
 
 ### mcp-server
 Run from the repo root. Copy `apps/mcp-server/.env.example` to `apps/mcp-server/.env` for local settings (the defaults work).
