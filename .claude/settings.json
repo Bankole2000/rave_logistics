@@ -40,7 +40,10 @@
       "Bash(gh pr list:*)",
       "Bash(gh pr create:*)",
       "Bash(gh pr checks:*)",
-      "Bash(gh pr diff:*)"
+      "Bash(gh pr diff:*)",
+      "Bash(node tools/build-bundle.mjs:*)",
+      "Bash(git merge origin/:*)",
+      "Bash(gh run view:*)"
     ],
     "deny": [
       "Bash(gh pr merge:*)",
@@ -65,7 +68,9 @@
       "Edit(**/.env)",
       "Edit(**/.env.local)",
       "Bash(docker compose down -v:*)",
-      "Bash(docker compose down --volumes:*)"
+      "Bash(docker compose down --volumes:*)",
+      "Bash(node scripts/agent.mjs release:*)",
+      "Bash(scripts/agent release:*)"
     ]
   },
   "hooks": {
