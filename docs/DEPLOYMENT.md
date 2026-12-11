@@ -1,6 +1,7 @@
 # Deployment and Operations
 
-Status: Draft | Owner: @bankole2000 | Version: 0.2 | Last updated: 2026-11-26
+Status: Draft | Owner: @bankole2000 | Version: 0.3 | Last updated: 2026-12-11
+<!-- review:focus "Starpath in each environment" -->
 References: TECHNICAL.md, TESTING.md
 
 ## Environments and infrastructure
@@ -31,8 +32,11 @@ Infrastructure is defined in `infra/` (see TECHNICAL.md, Infrastructure). Change
 | partners-api | {{host/URL}} | {{host/URL}} | tag `partners-api-v*` → release workflow → environment approval |
 | mcp-server | {{host/URL}} | {{host/URL}} | tag `mcp-server-v*` → release workflow → environment approval |
 
+**Starpath in each environment** (TECHNICAL.md, Geospatial services): staging and production each use their own RaveConnect application on a Starpath deployment covering every state with a service zone; local development and CI use the stand-in. Starpath is released and operated on its own; a RaveConnect release that needs a new Starpath capability ships only after that capability is deployed in the same environment.
+
 ## Configuration
 {{Required variable names per app (see apps/<app>/.env.example), secret store, access controls; never actual secrets. Client apps receive only public values at build time.}}
+- Maps and location (api, worker): `GEO_PROVIDER` (`starpath`; release builds refuse `stand-in`), `STARPATH_URL`, `STARPATH_API_KEY` (secret), `STARPATH_TIMEOUT_MS`, `DISPATCH_RADIUS_METERS`, `MATCH_CANDIDATES`, `DELIVERY_ETA_REFRESH_SECONDS`. Clients, partners-api and mcp-server get no Starpath credential.
 
 ## Versioning and releases
 - Each app is versioned and released separately; tags are `<app>-vX.Y.Z` (e.g. `web-v1.2.0`), and each app keeps its own `apps/<app>/CHANGELOG.md`.
