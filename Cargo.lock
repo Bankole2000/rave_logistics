@@ -49,9 +49,9 @@ dependencies = [
 
 [[package]]
 name = "apalis-board-api"
-version = "1.3.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ef62e5ed25dce92d0a1d2e6d29d559e0260d75ae14d66cd142d7c20a052d0942"
+checksum = "4fff76e4bac8e54e33f730750f8ba872e59cdf489b8ab7d4e6a60f3b30a14bb8"
 dependencies = [
  "apalis-board-types",
  "apalis-core",
@@ -69,9 +69,9 @@ dependencies = [
 
 [[package]]
 name = "apalis-board-types"
-version = "1.3.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce5801b12e1735994f8d03ea97c6d0a901ac395b449aab4e9950778077113f3d"
+checksum = "fc0418a44e5afb735ff45d7454c8ea596a277f4480b561e849266dd05ae65c54"
 dependencies = [
  "serde",
  "thiserror",
@@ -1908,9 +1908,9 @@ checksum = "bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d"
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures",
