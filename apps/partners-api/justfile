@@ -5,7 +5,7 @@ set windows-shell := ["cmd.exe", "/c"]
 
 contract_file := source_directory() / "../../packages/partners-api-contract/openapi.json"
 
-# Run partners-api on http://127.0.0.1:18084 (/health, /docs); start api too for a healthy check
+# Run partners-api on http://127.0.0.1:18086 (/health, /docs); start api too for a healthy check
 dev:
     cargo run -p partners-api
 

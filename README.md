@@ -221,7 +221,7 @@ Run from the repo root. First time: `docker compose up -d` (PostgreSQL on 127.0.
 
 ### partners-api
 Run from the repo root. Copy `apps/partners-api/.env.example` to `apps/partners-api/.env` for local settings (the defaults work).
-- Run locally: `just partners-api dev` (listens on http://127.0.0.1:18084: `GET /health`, and the API reference at `/docs`; start api with `just api dev` for a healthy check)
+- Run locally: `just partners-api dev` (listens on http://127.0.0.1:18086: `GET /health`, and the API reference at `/docs`; start api with `just api dev` for a healthy check)
 - Test: `just partners-api test` (no database: tests use a stub api)
 - Lint: `just partners-api lint`
 - Typecheck: N/A (covered by the build)

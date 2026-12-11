@@ -9,5 +9,6 @@ All notable changes to this app are recorded here. Format based on [Keep a Chang
 - CORS for the origins in `PARTNERS_API_CORS_ORIGINS` (none by default: partners call from their servers).
 - Developer docs: `/docs` renders the API reference from `/openapi.json`; the same OpenAPI document is committed in `packages/partners-api-contract`.
 ### Changed
+- partners-api listens on `127.0.0.1:18086` by default (was 18084, which another local project uses).
 ### Fixed
 ### Removed

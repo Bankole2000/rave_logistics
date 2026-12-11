@@ -60,7 +60,7 @@ impl Config {
         }
 
         Ok(Self {
-            bind_addr: or("PARTNERS_API_BIND_ADDR", "127.0.0.1:18084")
+            bind_addr: or("PARTNERS_API_BIND_ADDR", "127.0.0.1:18086")
                 .parse()
                 .context("PARTNERS_API_BIND_ADDR must be host:port")?,
             api_url,
@@ -96,7 +96,7 @@ mod tests {
     #[test]
     fn defaults_apply_when_nothing_is_set() {
         let config = Config::from_lookup(lookup(&[])).unwrap();
-        assert_eq!(config.bind_addr.to_string(), "127.0.0.1:18084");
+        assert_eq!(config.bind_addr.to_string(), "127.0.0.1:18086");
         assert_eq!(config.api_url, "http://127.0.0.1:18082");
         assert_eq!(config.api_timeout, Duration::from_millis(2000));
         assert!(config.cors_origins.is_empty());
