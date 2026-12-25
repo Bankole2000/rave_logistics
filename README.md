@@ -136,12 +136,13 @@ The web app for customers (apps/customer-web; see its AGENTS.md): Vue 3 SPA buil
 - Build: {{command}}
 
 ### drivers-web
-- Run locally: {{command}}
-- Test: {{command}}
-- E2E: {{command or N/A}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+The web app for drivers (apps/drivers-web; see its AGENTS.md): Vue 3 SPA built with Vite. Run from the repo root after `just install`; each recipe builds `packages/ui` first. The api URL comes from `VITE_API_URL` (default http://127.0.0.1:18082; `.env.example`).
+- Run locally: `just drivers-web dev` (http://127.0.0.1:13002; start api with `just api dev` to see its health)
+- Test: `just drivers-web test` (Vitest with @vue/test-utils)
+- E2E: N/A
+- Lint: `just drivers-web lint` (ESLint and Prettier)
+- Typecheck: `just drivers-web typecheck` (vue-tsc)
+- Build: `just drivers-web build` (typecheck, then `dist/`)
 
 ### drivers-app
 - Run locally: {{command}}
