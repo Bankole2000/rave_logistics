@@ -35,6 +35,7 @@ jobs:
       worker: ${{ steps.filter.outputs.worker }}
       partners-api: ${{ steps.filter.outputs.partners-api }}
       mcp-server: ${{ steps.filter.outputs.mcp-server }}
+      customer-web: ${{ steps.filter.outputs.customer-web }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -77,6 +78,13 @@ jobs:
             mcp-server:
               - *shared
               - 'apps/mcp-server/**'
+            customer-web:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/customer-web/**'
 
   repo:
     runs-on: ubuntu-latest
@@ -279,9 +287,35 @@ jobs:
       - name: Build
         run: just mcp-server build
 
+  customer-web:
+    needs: changes
+    if: needs.changes.outputs.customer-web == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Web app for customers (README Commands, "customer-web"). Each recipe builds packages/ui first.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just customer-web lint
+      - name: Typecheck
+        run: just customer-web typecheck
+      - name: Test
+        run: just customer-web test
+      - name: Build
+        run: just customer-web build
+
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server]
+    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server, customer-web]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
