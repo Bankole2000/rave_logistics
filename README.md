@@ -128,12 +128,14 @@ The web app for customers (apps/customer-web; see its AGENTS.md): Vue 3 SPA buil
 - Build: `just customer-web build` (typecheck, then `dist/`)
 
 ### customer-app
-- Run locally: {{command}}
-- Test: {{command}}
-- E2E: {{command or N/A}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+The app for customers (apps/customer-app; see its AGENTS.md): Tauri 2 with a Vue 3 UI, for Android (9+, API 28) and iOS (16+). Run from the repo root after `just install`; the UI recipes build `packages/ui` first. The api URL comes from `VITE_API_URL` (`.env.example`; on the Android emulator use http://10.0.2.2:18082).
+- Prerequisites: Rust (rust-toolchain.toml) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS. For Android: Android Studio with the SDK, NDK and the Rust Android targets (`rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android`), and `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME` (Android Studio's JBR) set. For iOS: macOS with Xcode; the iOS project isn't generated yet (run `pnpm --filter customer-app tauri ios init` once on a Mac).
+- Run locally: `just customer-app android` (emulator or device; start api with `just api dev`), `just customer-app ios` (macOS only), or `just customer-app dev` (a desktop window, for quick UI work)
+- Test: `just customer-app test` (Vitest with @vue/test-utils)
+- E2E: N/A
+- Lint: `just customer-app lint` (ESLint and Prettier; rustfmt for `src-tauri`)
+- Typecheck: `just customer-app typecheck` (vue-tsc)
+- Build: `just customer-app build` (the UI, then clippy with warnings as errors and `cargo build` of `src-tauri`; no Android or iOS packages)
 
 ### drivers-web
 The web app for drivers (apps/drivers-web; see its AGENTS.md): Vue 3 SPA built with Vite. Run from the repo root after `just install`; each recipe builds `packages/ui` first. The api URL comes from `VITE_API_URL` (default http://127.0.0.1:18082; `.env.example`).
