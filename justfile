@@ -14,6 +14,7 @@ mod api-contract 'packages/api-contract/justfile'
 mod ui 'packages/ui/justfile'
 mod worker 'apps/worker/justfile'
 mod partners-api 'apps/partners-api/justfile'
+mod mcp-server 'apps/mcp-server/justfile'
 
 each := 'node scripts/each-app.mjs --just "' + just_executable() + '" --justfile "' + justfile() + '"'
 

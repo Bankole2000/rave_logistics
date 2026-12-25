@@ -34,6 +34,7 @@ jobs:
       ui: ${{ steps.filter.outputs.ui }}
       worker: ${{ steps.filter.outputs.worker }}
       partners-api: ${{ steps.filter.outputs.partners-api }}
+      mcp-server: ${{ steps.filter.outputs.mcp-server }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -73,6 +74,9 @@ jobs:
             partners-api:
               - *shared
               - 'apps/partners-api/**'
+            mcp-server:
+              - *shared
+              - 'apps/mcp-server/**'
 
   repo:
     runs-on: ubuntu-latest
@@ -251,9 +255,33 @@ jobs:
       - name: Build
         run: just partners-api build
 
+  mcp-server:
+    needs: changes
+    if: needs.changes.outputs.mcp-server == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Lint
+        run: just mcp-server lint
+      - name: Test
+        run: just mcp-server test
+      # Fails when packages/mcp-contract/tools.json wasn't regenerated (ADR-006).
+      - name: Tool schemas are up to date
+        run: just mcp-server tools-check
+      - name: Build
+        run: just mcp-server build
+
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract, ui, worker, partners-api]
+    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
