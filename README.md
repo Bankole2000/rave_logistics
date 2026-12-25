@@ -206,12 +206,13 @@ Run from the repo root. First time: `docker compose up -d` (PostgreSQL on 127.0.
 - Build: `just worker build`
 
 ### vendor-web
-- Run locally: {{command}}
-- Test: {{command}}
-- E2E: {{command or N/A}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+The web app for vendors (S-08) (apps/vendor-web; see its AGENTS.md): Vue 3 SPA built with Vite. Run from the repo root after `just install`; each recipe builds `packages/ui` first. The api URL comes from `VITE_API_URL` (default http://127.0.0.1:18082; `.env.example`).
+- Run locally: `just vendor-web dev` (http://127.0.0.1:13003; start api with `just api dev` to see its health)
+- Test: `just vendor-web test` (Vitest with @vue/test-utils)
+- E2E: N/A
+- Lint: `just vendor-web lint` (ESLint and Prettier)
+- Typecheck: `just vendor-web typecheck` (vue-tsc)
+- Build: `just vendor-web build` (typecheck, then `dist/`)
 
 ### vendor-app
 - Run locally: {{command}}

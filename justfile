@@ -17,6 +17,7 @@ mod partners-api 'apps/partners-api/justfile'
 mod mcp-server 'apps/mcp-server/justfile'
 mod customer-web 'apps/customer-web/justfile'
 mod drivers-web 'apps/drivers-web/justfile'
+mod vendor-web 'apps/vendor-web/justfile'
 
 each := 'node scripts/each-app.mjs --just "' + just_executable() + '" --justfile "' + justfile() + '"'
 
