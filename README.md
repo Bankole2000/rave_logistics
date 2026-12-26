@@ -155,12 +155,14 @@ The web app for drivers (apps/drivers-web; see its AGENTS.md): Vue 3 SPA built w
 - Build: {{command}}
 
 ### admin-app
-- Run locally: {{command}}
-- Test: {{command}}
-- E2E: {{command or N/A}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+The app for staff (apps/admin-app; see its AGENTS.md): Tauri 2 with a Vue 3 UI, for Android (9+, API 28), iOS (16+) and desktop (Windows 10, macOS 15, Ubuntu 24.04 LTS). Run from the repo root after `just install`; the UI recipes build `packages/ui` first. The api URL comes from `VITE_API_URL` (`.env.example`; on the Android emulator use http://10.0.2.2:18082).
+- Prerequisites: Rust (rust-toolchain.toml) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS. For Android: Android Studio with the SDK, NDK and the Rust Android targets (`rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android`), and `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME` (Android Studio's JBR) set. For iOS: macOS with Xcode; the iOS project isn't generated yet (run `pnpm --filter admin-app tauri ios init` once on a Mac).
+- Run locally: `just admin-app android` (emulator or device; start api with `just api dev`), `just admin-app ios` (macOS only), or `just admin-app desktop` (the desktop app on Windows, macOS or Linux; `dev` is the same)
+- Test: `just admin-app test` (Vitest with @vue/test-utils)
+- E2E: N/A
+- Lint: `just admin-app lint` (ESLint and Prettier; rustfmt for `src-tauri`)
+- Typecheck: `just admin-app typecheck` (vue-tsc)
+- Build: `just admin-app build` (the UI, then clippy with warnings as errors and `cargo build` of `src-tauri`; no Android or iOS packages)
 
 ### admin-web
 - Run locally: {{command}}
