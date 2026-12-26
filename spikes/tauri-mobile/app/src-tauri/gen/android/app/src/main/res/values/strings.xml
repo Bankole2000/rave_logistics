@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">"Tauri mobile spike"</string>
+    <string name="main_activity_title">"Tauri mobile spike"</string>
+</resources>

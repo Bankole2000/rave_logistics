@@ -1,0 +1,2 @@
+# Its own pnpm workspace, so the spike never joins the repository's workspace (TASK-005).
+packages: []

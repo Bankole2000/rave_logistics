@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tauri mobile spike</title>
+    <style>
+      body { font: 16px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); }
+      label { display: block; margin: 12px 0 4px; font-weight: 600; }
+      input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; }
+      button { margin: 12px 8px 0 0; padding: 12px 16px; font-size: 16px; }
+      pre { background: #f3f4f6; padding: 12px; white-space: pre-wrap; word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <h1>Tauri mobile spike</h1>
+    <p>TASK-005: background location and push. See the spike README.</p>
+    <label for="url">Receiver URL</label>
+    <input id="url" placeholder="http://192.168.1.10:18090" autocomplete="off" />
+    <label for="device">Device name</label>
+    <input id="device" placeholder="pixel-7" autocomplete="off" />
+    <label for="interval">LOCATION_INTERVAL_SECONDS</label>
+    <input id="interval" type="number" min="1" />
+    <div>
+      <button id="permissions">1. Permissions</button>
+      <button id="start">2. Start</button>
+      <button id="stop">Stop</button>
+      <button id="push">3. Push token</button>
+      <button id="refresh">Status</button>
+    </div>
+    <h2>Status</h2>
+    <pre id="out">Not started.</pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

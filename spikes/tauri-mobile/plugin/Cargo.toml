@@ -1,0 +1,19 @@
+# Throwaway TASK-005 spike plugin: background location on Android and iOS (../README.md).
+# Its own workspace: never part of the repository's Cargo workspace.
+[workspace]
+
+[package]
+name = "tauri-plugin-tracker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+links = "tauri-plugin-tracker"
+description = "Spike: send the device position to a receiver every N seconds, also in the background."
+
+[dependencies]
+tauri = "2.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+tauri-plugin = { version = "2.7", features = ["build"] }
