@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "The spike's main window: core defaults, the tracker and notifications (push).",
+  "windows": ["main"],
+  "permissions": ["core:default", "tracker:default", "notifications:default"]
+}

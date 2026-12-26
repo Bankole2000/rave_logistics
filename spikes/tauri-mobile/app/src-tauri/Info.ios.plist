@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the generated iOS Info.plist by the Tauri CLI (TASK-005 spike, README, iOS). -->
+<plist version="1.0">
+<dict>
+  <key>UIBackgroundModes</key>
+  <array>
+    <string>location</string>
+    <string>remote-notification</string>
+  </array>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>The spike sends your position to a test receiver on your network.</string>
+  <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+  <string>The spike keeps sending your position while the app is in the background.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>The spike sends positions to a test receiver on your local network.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
+</dict>
+</plist>
