@@ -36,6 +36,7 @@ jobs:
       partners-api: ${{ steps.filter.outputs.partners-api }}
       mcp-server: ${{ steps.filter.outputs.mcp-server }}
       customer-web: ${{ steps.filter.outputs.customer-web }}
+      vendor-web: ${{ steps.filter.outputs.vendor-web }}
       admin-web: ${{ steps.filter.outputs.admin-web }}
       drivers-web: ${{ steps.filter.outputs.drivers-web }}
       customer-app: ${{ steps.filter.outputs.customer-app }}
@@ -90,6 +91,13 @@ jobs:
               - 'pnpm-workspace.yaml'
               - '.nvmrc'
               - 'apps/customer-web/**'
+            vendor-web:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/vendor-web/**'
             admin-web:
               - *shared
               - 'package.json'
@@ -353,6 +361,32 @@ jobs:
       - name: Build
         run: just customer-web build
 
+  vendor-web:
+    needs: changes
+    if: needs.changes.outputs.vendor-web == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Web app for vendors (README Commands, "vendor-web"). Each recipe builds packages/ui first.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just vendor-web lint
+      - name: Typecheck
+        run: just vendor-web typecheck
+      - name: Test
+        run: just vendor-web test
+      - name: Build
+        run: just vendor-web build
+
   admin-web:
     needs: changes
     if: needs.changes.outputs.admin-web == 'true' || github.event_name == 'workflow_dispatch'
@@ -512,7 +546,7 @@ jobs:
 
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server, customer-web, drivers-web, customer-app, admin-web, vendor-app, admin-app]
+    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server, customer-web, drivers-web, customer-app, admin-web, vendor-app, vendor-web, admin-app]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
