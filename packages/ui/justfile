@@ -1,0 +1,25 @@
+# ui recipes (README, Commands, "ui"). From the repo root: `just ui <recipe>`.
+# Recipes run in packages/ui; they need `pnpm install` (or `just install`) first.
+
+set windows-shell := ["cmd.exe", "/c"]
+
+# Rebuild dist/ on every change, for apps developing against the package
+dev:
+    pnpm run dev
+
+# Component tests (Vitest with @vue/test-utils)
+test:
+    pnpm run test
+
+# ESLint, warnings as errors
+lint:
+    pnpm exec eslint . --max-warnings 0
+
+# vue-tsc over the sources, tests and config
+typecheck:
+    pnpm run typecheck
+
+# Library build (dist/), then check the built types the way a client app imports them
+build:
+    pnpm run build
+    pnpm exec vue-tsc -p consumer-check/tsconfig.json

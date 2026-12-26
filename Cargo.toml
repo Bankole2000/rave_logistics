@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["apps/api"]
+members = ["apps/api", "apps/worker", "apps/partners-api", "apps/mcp-server", "apps/customer-app/src-tauri", "apps/vendor-app/src-tauri", "apps/admin-app/src-tauri"]
 
 [workspace.package]
 edition = "2024"

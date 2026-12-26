@@ -1,0 +1,6 @@
+# Generated files: openapi.json comes from apps/api, src/schema.ts from openapi-typescript.
+openapi.json
+src/schema.ts
+*.md
+dist/
+node_modules/

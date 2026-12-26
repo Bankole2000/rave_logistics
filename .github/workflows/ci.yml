@@ -30,6 +30,18 @@ jobs:
       pull-requests: read
     outputs:
       api: ${{ steps.filter.outputs.api }}
+      api-contract: ${{ steps.filter.outputs.api-contract }}
+      ui: ${{ steps.filter.outputs.ui }}
+      worker: ${{ steps.filter.outputs.worker }}
+      partners-api: ${{ steps.filter.outputs.partners-api }}
+      mcp-server: ${{ steps.filter.outputs.mcp-server }}
+      customer-web: ${{ steps.filter.outputs.customer-web }}
+      vendor-web: ${{ steps.filter.outputs.vendor-web }}
+      admin-web: ${{ steps.filter.outputs.admin-web }}
+      drivers-web: ${{ steps.filter.outputs.drivers-web }}
+      customer-app: ${{ steps.filter.outputs.customer-app }}
+      admin-app: ${{ steps.filter.outputs.admin-app }}
+      vendor-app: ${{ steps.filter.outputs.vendor-app }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -41,10 +53,86 @@ jobs:
               - 'Cargo.toml'
               - 'Cargo.lock'
               - 'rust-toolchain.toml'
+              - 'justfile'
               - '.github/workflows/ci.yml'
             api:
               - *shared
               - 'apps/api/**'
+            api-contract:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+            # packages/ui is in *shared, so its consumers' jobs (the client apps, copied from
+            # ci.yml.example) run whenever it changes.
+            ui:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+            # worker's tests apply api's migrations, so api changes run worker too.
+            worker:
+              - *shared
+              - 'apps/api/**'
+              - 'apps/worker/**'
+              - 'docker-compose.yml'
+            partners-api:
+              - *shared
+              - 'apps/partners-api/**'
+            mcp-server:
+              - *shared
+              - 'apps/mcp-server/**'
+            customer-web:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/customer-web/**'
+            vendor-web:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/vendor-web/**'
+            admin-web:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/admin-web/**'
+            drivers-web:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/drivers-web/**'
+            customer-app:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/customer-app/**'
+            admin-app:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/admin-app/**'
+            vendor-app:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/vendor-app/**'
 
   repo:
     runs-on: ubuntu-latest
@@ -52,6 +140,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # ubuntu-latest ships Node; these scripts have no dependencies.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: pnpm workspace installs from its lockfile
+        run: pnpm install --frozen-lockfile
+      - name: justfile parses (root and every app module)
+        run: just --list --list-submodules
+      - name: Bruno collection matches the api contract
+        run: just bruno-check
       - name: Agent workflow scripts
         run: node --test scripts/test/*.test.mjs
       - name: Check features (FEATURES.md references, PRD links, generated parts)
@@ -82,20 +184,369 @@ jobs:
       # Installs the toolchain pinned in rust-toolchain.toml (README Commands, "api").
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
       - name: Lint
-        run: |
-          cargo fmt --all -- --check
-          cargo clippy -p api --all-targets -- -D warnings
+        run: just api lint
       - name: Test
-        run: cargo test -p api
+        run: just api test
       - name: Contract is up to date
-        run: cargo run -p api --bin openapi -- --out packages/api-contract/openapi.json --check
+        run: just api contract-check
       - name: Build
-        run: cargo build -p api --release
+        run: just api build
+
+  api-contract:
+    needs: changes
+    if: needs.changes.outputs.api-contract == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Fails when src/schema.ts wasn't regenerated after openapi.json changed (ADR-006).
+      - name: Generated types are up to date
+        run: just api-contract check
+      - name: Lint
+        run: just api-contract lint
+      - name: Typecheck
+        run: just api-contract typecheck
+      - name: Test
+        run: just api-contract test
+      - name: Build
+        run: just api-contract build
+
+  ui:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Vue components and design tokens (README Commands, "ui").
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just ui lint
+      - name: Typecheck
+        run: just ui typecheck
+      - name: Test
+        run: just ui test
+      - name: Build (and check the built types as a client app imports them)
+        run: just ui build
+
+  worker:
+    needs: changes
+    if: needs.changes.outputs.worker == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # PostgreSQL and Redis for the integration tests, with no passwords (they only listen inside
+    # the runner). Same images as docker-compose.yml.
+    services:
+      postgres:
+        image: postgis/postgis:18-3.6
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: rave
+        ports: ['127.0.0.1:15482:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ['127.0.0.1:16382:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres@127.0.0.1:15482/rave
+      REDIS_URL: redis://127.0.0.1:16382
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Lint
+        run: just worker lint
+      - name: Test
+        run: just worker test
+      - name: Build
+        run: just worker build
+
+  partners-api:
+    needs: changes
+    if: needs.changes.outputs.partners-api == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Lint
+        run: just partners-api lint
+      - name: Test
+        run: just partners-api test
+      # Fails when packages/partners-api-contract/openapi.json wasn't regenerated (ADR-006).
+      - name: Contract is up to date
+        run: just partners-api contract-check
+      - name: Build
+        run: just partners-api build
+
+  mcp-server:
+    needs: changes
+    if: needs.changes.outputs.mcp-server == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Lint
+        run: just mcp-server lint
+      - name: Test
+        run: just mcp-server test
+      # Fails when packages/mcp-contract/tools.json wasn't regenerated (ADR-006).
+      - name: Tool schemas are up to date
+        run: just mcp-server tools-check
+      - name: Build
+        run: just mcp-server build
+
+  customer-web:
+    needs: changes
+    if: needs.changes.outputs.customer-web == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Web app for customers (README Commands, "customer-web"). Each recipe builds packages/ui first.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just customer-web lint
+      - name: Typecheck
+        run: just customer-web typecheck
+      - name: Test
+        run: just customer-web test
+      - name: Build
+        run: just customer-web build
+
+  vendor-web:
+    needs: changes
+    if: needs.changes.outputs.vendor-web == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Web app for vendors (README Commands, "vendor-web"). Each recipe builds packages/ui first.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just vendor-web lint
+      - name: Typecheck
+        run: just vendor-web typecheck
+      - name: Test
+        run: just vendor-web test
+      - name: Build
+        run: just vendor-web build
+
+  admin-web:
+    needs: changes
+    if: needs.changes.outputs.admin-web == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Back-office web app for staff (README Commands, "admin-web"). Each recipe builds packages/ui first.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just admin-web lint
+      - name: Typecheck
+        run: just admin-web typecheck
+      - name: Test
+        run: just admin-web test
+      - name: Build
+        run: just admin-web build
+
+  drivers-web:
+    needs: changes
+    if: needs.changes.outputs.drivers-web == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Web app for drivers (README Commands, "drivers-web"). Each recipe builds packages/ui first.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just drivers-web lint
+      - name: Typecheck
+        run: just drivers-web typecheck
+      - name: Test
+        run: just drivers-web test
+      - name: Build
+        run: just drivers-web build
+
+  customer-app:
+    needs: changes
+    if: needs.changes.outputs.customer-app == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      # Tauri app for customers (README Commands, "customer-app"): the Vue UI and the src-tauri crate.
+      # No Android or iOS packages yet (TASK-016). Tauri on Linux needs WebKitGTK and friends.
+      - name: Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just customer-app lint
+      - name: Typecheck
+        run: just customer-app typecheck
+      - name: Test
+        run: just customer-app test
+      - name: Build (UI, clippy and cargo build)
+        run: just customer-app build
+
+  admin-app:
+    needs: changes
+    if: needs.changes.outputs.admin-app == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      # Tauri app for staff (README Commands, "admin-app"): the Vue UI and the src-tauri crate.
+      # No Android, iOS or desktop packages yet (TASK-018). Tauri on Linux needs WebKitGTK and friends.
+      - name: Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just admin-app lint
+      - name: Typecheck
+        run: just admin-app typecheck
+      - name: Test
+        run: just admin-app test
+      - name: Build (UI, clippy and cargo build)
+        run: just admin-app build
+
+  vendor-app:
+    needs: changes
+    if: needs.changes.outputs.vendor-app == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      # Tauri app for vendors (README Commands, "vendor-app"): the Vue UI and the src-tauri crate.
+      # No Android, iOS or desktop packages yet (TASK-017). Tauri on Linux needs WebKitGTK and friends.
+      - name: Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just vendor-app lint
+      - name: Typecheck
+        run: just vendor-app typecheck
+      - name: Test
+        run: just vendor-app test
+      - name: Build (UI, clippy and cargo build)
+        run: just vendor-app build
 
   ci-ok:
     if: always()
-    needs: [changes, repo, api]
+    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server, customer-web, drivers-web, customer-app, admin-web, vendor-app, vendor-web, admin-app]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -6,7 +6,18 @@
       "Bash(cargo test:*)",
       "Bash(cargo clippy:*)",
       "Bash(cargo fmt:*)",
-      "Bash(cargo run -p api --bin openapi:*)",
+      "Bash(cargo run:*)",
+      "Bash(cargo check:*)",
+      "Bash(cargo add:*)",
+      "Bash(cargo fetch:*)",
+      "Bash(cargo metadata:*)",
+      "Bash(just:*)",
+      "Bash(pnpm:*)",
+      "Bash(node scripts/:*)",
+      "Bash(docker compose up:*)",
+      "Bash(docker compose ps:*)",
+      "Bash(docker compose logs:*)",
+      "Bash(docker compose down:*)",
       "Bash(node --test:*)",
       "Bash(node scripts/check-features.mjs:*)",
       "Bash(node scripts/agent.mjs:*)",
@@ -29,7 +40,10 @@
       "Bash(gh pr list:*)",
       "Bash(gh pr create:*)",
       "Bash(gh pr checks:*)",
-      "Bash(gh pr diff:*)"
+      "Bash(gh pr diff:*)",
+      "Bash(node tools/build-bundle.mjs:*)",
+      "Bash(git merge origin/:*)",
+      "Bash(gh run view:*)"
     ],
     "deny": [
       "Bash(gh pr merge:*)",
@@ -52,7 +66,11 @@
       "Read(**/.env.local)",
       "Read(**/.env.*.local)",
       "Edit(**/.env)",
-      "Edit(**/.env.local)"
+      "Edit(**/.env.local)",
+      "Bash(docker compose down -v:*)",
+      "Bash(docker compose down --volumes:*)",
+      "Bash(node scripts/agent.mjs release:*)",
+      "Bash(scripts/agent release:*)"
     ]
   },
   "hooks": {
@@ -60,7 +78,10 @@
       {
         "matcher": "Bash|PowerShell|Read|Edit|Write|NotebookEdit",
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"" }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\""
+          }
         ]
       }
     ]

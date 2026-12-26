@@ -1,0 +1,21 @@
+meta {
+  name: Request code
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/codes
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "phone": "{{phone}}"
+  }
+}
+
+vars:post-response {
+  codeId: res.body.code_id
+}

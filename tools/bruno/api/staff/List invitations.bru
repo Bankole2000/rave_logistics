@@ -1,0 +1,15 @@
+meta {
+  name: List invitations
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/staff/invitations
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Suspend
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/v1/staff/{{staffUserId}}/suspension
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

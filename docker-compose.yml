@@ -23,5 +23,21 @@ services:
       retries: 30
     restart: "no"
 
+  # Job queue for worker, fed by the PostgreSQL outbox (ADR-007). No password: it only listens
+  # on 127.0.0.1.
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:16382:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: "no"
+
 volumes:
   postgres-data:
+  redis-data:

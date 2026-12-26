@@ -1,0 +1,29 @@
+# drivers-web recipes (README, Commands, "drivers-web"). From the repo root: `just drivers-web <recipe>`.
+# Recipes run in apps/drivers-web; they need `just install` first. Each one builds packages/ui
+# first, because the app imports @rave/ui from its built dist/.
+
+set windows-shell := ["cmd.exe", "/c"]
+
+# Dev server on http://127.0.0.1:13002 (api from VITE_API_URL, default http://127.0.0.1:18082)
+dev: _ui
+    pnpm run dev
+
+# Vitest: config, the health check and the home page's ok, unavailable and unreachable states
+test: _ui
+    pnpm run test
+
+# ESLint (warnings as errors) and Prettier
+lint:
+    pnpm run lint
+
+# vue-tsc over the sources, tests and config
+typecheck: _ui
+    pnpm run typecheck
+
+# Typecheck, then the production build in dist/
+build: _ui
+    pnpm run build
+
+# Build packages/ui's dist/, which this app imports
+_ui:
+    pnpm --filter @rave/ui run build

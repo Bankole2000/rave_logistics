@@ -1,0 +1,5 @@
+# pnpm workspace for the Vue apps and the TypeScript packages (ADR-001). Rust apps belong to the
+# Cargo workspace in Cargo.toml and have no package.json.
+packages:
+  - 'apps/*'
+  - 'packages/*'

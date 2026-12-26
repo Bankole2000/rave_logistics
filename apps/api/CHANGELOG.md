@@ -4,6 +4,7 @@ All notable changes to this app are recorded here. Format based on [Keep a Chang
 
 ## [Unreleased]
 ### Added
+- `outbox` table (migration `20261129000000_outbox`): api writes a job there in the same transaction as the change that needs it, and worker relays it to Redis (ADR-007).
 - `GET /health`, reporting api and database status (200 when healthy, 503 when the database can't be reached).
 - Standard error body (`{"error": {"code", "message"}}`) for every error, including unknown routes.
 - `x-request-id` on every response; a request ID sent by the client is kept.
@@ -19,5 +20,6 @@ All notable changes to this app are recorded here. Format based on [Keep a Chang
 - Error codes `not_staff`, `forbidden` (403), `already_staff` (409), `invalid_email`, `invalid_path` and `cannot_suspend_self`.
 - Error codes `unauthorized` (401), `too_many_requests` (429, with `Retry-After`), `invalid_body`, `invalid_phone`, `invalid_code`, `code_expired` and `account_suspended`.
 ### Changed
+- `API_CORS_ORIGINS` now allows the Tauri apps' local UI dev servers (127.0.0.1:13011 to 13014) by default.
 ### Fixed
 ### Removed

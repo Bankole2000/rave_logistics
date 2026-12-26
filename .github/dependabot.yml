@@ -1,0 +1,26 @@
+# Dependency updates (docs/reviews/2026-11-26-project-setup.md). One root lockfile per
+# ecosystem: Cargo.lock for the Cargo workspace and pnpm-lock.yaml for the pnpm workspace
+# (ADR-001), so each ecosystem has one directory "/".
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # pnpm workspace (Dependabot's npm ecosystem reads pnpm-lock.yaml)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
