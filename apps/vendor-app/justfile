@@ -1,0 +1,43 @@
+# vendor-app recipes (README, Commands, "vendor-app"). From the repo root: `just vendor-app <recipe>`.
+# Recipes run in apps/vendor-app; they need `just install` first. The UI recipes build packages/ui
+# first, because the app imports @rave/ui from its built dist/. src-tauri is a Cargo workspace member.
+
+set windows-shell := ["cmd.exe", "/c"]
+
+# The desktop app (Windows, macOS or Linux), with the UI on http://127.0.0.1:13013 (api from VITE_API_URL)
+dev: _ui
+    pnpm tauri dev
+
+# The desktop app, as `dev` (the task's name for it)
+desktop: dev
+
+# On an Android emulator or device (needs the Android SDK and NDK: README, vendor-app)
+android: _ui
+    pnpm tauri android dev
+
+# On an iOS simulator or device (macOS with Xcode only; run `pnpm tauri ios init` once first)
+ios: _ui
+    pnpm tauri ios dev
+
+# Vitest: config, the health check and the home screen's ok, unavailable and unreachable states
+test: _ui
+    pnpm run test
+
+# ESLint (warnings as errors) and Prettier for the UI; rustfmt for src-tauri
+lint:
+    pnpm run lint
+    cargo fmt -p vendor-app --check
+
+# vue-tsc over the UI sources, tests and config
+typecheck: _ui
+    pnpm run typecheck
+
+# The UI (typecheck, then dist/), then clippy with warnings as errors and cargo build of src-tauri
+build: _ui
+    pnpm run build:ui
+    cargo clippy -p vendor-app --all-targets -- -D warnings
+    cargo build -p vendor-app
+
+# Build packages/ui's dist/, which this app imports
+_ui:
+    pnpm --filter @rave/ui run build
