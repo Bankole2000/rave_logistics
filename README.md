@@ -165,12 +165,13 @@ The app for staff (apps/admin-app; see its AGENTS.md): Tauri 2 with a Vue 3 UI, 
 - Build: `just admin-app build` (the UI, then clippy with warnings as errors and `cargo build` of `src-tauri`; no Android or iOS packages)
 
 ### admin-web
-- Run locally: {{command}}
-- Test: {{command}}
-- E2E: {{command or N/A}}
-- Lint: {{command}}
-- Typecheck: {{command or N/A}}
-- Build: {{command}}
+The web app for staff (S-11) (apps/admin-web; see its AGENTS.md): Vue 3 SPA built with Vite. Run from the repo root after `just install`; each recipe builds `packages/ui` first. The api URL comes from `VITE_API_URL` (default http://127.0.0.1:18082; `.env.example`).
+- Run locally: `just admin-web dev` (http://127.0.0.1:13004; start api with `just api dev` to see its health)
+- Test: `just admin-web test` (Vitest with @vue/test-utils)
+- E2E: N/A
+- Lint: `just admin-web lint` (ESLint and Prettier)
+- Typecheck: `just admin-web typecheck` (vue-tsc)
+- Build: `just admin-web build` (typecheck, then `dist/`)
 
 ### api
 Run from the repo root. First time: `docker compose up -d` (local PostgreSQL with PostGIS on 127.0.0.1:15482) and `cp apps/api/.env.example apps/api/.env`.
