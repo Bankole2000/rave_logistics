@@ -19,6 +19,7 @@ mod customer-web 'apps/customer-web/justfile'
 mod drivers-web 'apps/drivers-web/justfile'
 mod customer-app 'apps/customer-app/justfile'
 mod admin-web 'apps/admin-web/justfile'
+mod vendor-app 'apps/vendor-app/justfile'
 
 each := 'node scripts/each-app.mjs --just "' + just_executable() + '" --justfile "' + justfile() + '"'
 

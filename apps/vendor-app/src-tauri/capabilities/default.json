@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Only what the skeleton uses: the main window's core defaults (app, window and event basics). api is reached over HTTP from the webview, so no HTTP or other plugins are allowed.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
