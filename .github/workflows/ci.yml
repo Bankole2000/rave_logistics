@@ -37,6 +37,7 @@ jobs:
       mcp-server: ${{ steps.filter.outputs.mcp-server }}
       customer-web: ${{ steps.filter.outputs.customer-web }}
       drivers-web: ${{ steps.filter.outputs.drivers-web }}
+      customer-app: ${{ steps.filter.outputs.customer-app }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -93,6 +94,13 @@ jobs:
               - 'pnpm-workspace.yaml'
               - '.nvmrc'
               - 'apps/drivers-web/**'
+            customer-app:
+              - *shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'apps/customer-app/**'
 
   repo:
     runs-on: ubuntu-latest
@@ -347,9 +355,44 @@ jobs:
       - name: Build
         run: just drivers-web build
 
+  customer-app:
+    needs: changes
+    if: needs.changes.outputs.customer-app == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+      # Tauri app for customers (README Commands, "customer-app"): the Vue UI and the src-tauri crate.
+      # No Android or iOS packages yet (TASK-016). Tauri on Linux needs WebKitGTK and friends.
+      - name: Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: just customer-app lint
+      - name: Typecheck
+        run: just customer-app typecheck
+      - name: Test
+        run: just customer-app test
+      - name: Build (UI, clippy and cargo build)
+        run: just customer-app build
+
   ci-ok:
     if: always()
-    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server, customer-web, drivers-web]
+    needs: [changes, repo, api, api-contract, ui, worker, partners-api, mcp-server, customer-web, drivers-web, customer-app]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
